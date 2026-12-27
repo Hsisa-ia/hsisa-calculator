@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hsisa Calculator</title>
+<style>
+:root {
+    --bg-primary: #0b2317;
+    --bg-secondary: #04120b;
+    --accent: #d4af37;
+    --text-main: #f4e8c1;
+    --text-muted: #a3b1a8;
+    --btn-bg: #133824;
+    --btn-hover: #1a4d31;
+    --btn-op: #1a4d31;
+    --btn-action: #26382b;
+    --btn-action-color: #ff6b6b;
+    --border-color: rgba(212, 175, 55, 0.2);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    overflow: hidden;
+    transition: background-color 0.3s ease;
+}
+
+.app-container {
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    transition: background 0.3s ease;
+}
+
+.header {
+    padding: 10px 16px;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.header h1 {
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+}
+
+.theme-toggle-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.modes {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+    background: var(--accent);
+    color: var(--bg-primary);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+}
+
+.theme-palette {
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid var(--border-color);
+    justify-items: center;
+}
+
+.theme-palette.active {
+    display: grid;
+}
+
+.color-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+}
+
+.color-circle:active {
+    transform: scale(0.9);
+}
+
+.display-container {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.15);
+    margin: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.expression {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    word-break: break-all;
+    text-align: left;
+    direction: ltr;
+    max-height: 3rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.result {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--accent);
+    word-break: break-all;
+    text-align: left;
+    direction: ltr;
+    max-height: 3.5rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.keypad-container {
+    height: 58%;
+    padding: 0 12px 14px 12px;
+    display: flex;
+}
+
+.keypad {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+}
+
+.btn {
+    background-color: var(--btn-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 1.15rem;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.1s, transform 0.1s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: scale(0.95);
+    background-color: var(--btn-hover);
+}
+
+.btn.operator {
+    background-color: var(--btn-op);
+    color: var(--accent);
+    font-size: 1.3rem;
+}
+
+.btn.action {
+    background-color: var(--btn-action);
+    color: var(--btn-action-color);
+}
+
+.btn.equals {
+    background-color: var(--accent);
+    color: var(--bg-primary);
+    font-size: 1.4rem;
+}
+
+.converter-panel {
+    display: none;
+    flex-direction: column;
+    height: 58%;
+    padding: 0 16px 14px 16px;
+    gap: 10px;
+    justify-content: center;
+}
+
+.converter-panel.active {
+    display: flex;
+}
+
+.converter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.converter-group label {
+    font-size: 0.85rem;
+    color: var(--accent);
+}
+
+.converter-row {
+    display: flex;
+    gap: 8px;
+}
+
+.converter-input, .converter-select {
+    flex: 1;
+    padding: 10px;
+    background-color: var(--btn-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+}
+
+.converter-select {
+    max-width: 130px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="header-top">
+            <h1>Hsisa Calculator</h1>
+            <button class="theme-toggle-btn" onclick="toggleThemePalette()">الألوان</button>
+        </div>
+        <div class="modes">
+            <button class="mode-btn active" onclick="switchMode('normal')">عادي</button>
+            <button class="mode-btn" onclick="switchMode('scientific')">علمي</button>
+            <button class="mode-btn" onclick="switchMode('converter')">وحدات</button>
+        </div>
+    </div>
+
+    <div id="theme-palette" class="theme-palette">
+        <div class="color-circle" style="background: #0b2317;" onclick="setTheme('#0b2317', '#04120b', '#133824', '#1a4d31', '#d4af37', '#f4e8c1', '#a3b1a8', 'rgba(212, 175, 55, 0.2)')" title="أخضر"></div>
+        <div class="color-circle" style="background: #2b0b0b;" onclick="setTheme('#2b0b0b', '#120404', '#381313', '#4d1a1a', '#ffb3b3', '#f4e8c1', '#b1a3a3', 'rgba(255, 179, 179, 0.2)')" title="أحمر"></div>
+        <div class="color-circle" style="background: #111111;" onclick="setTheme('#111111', '#050505', '#222222', '#333333', '#e0e0e0', '#ffffff', '#aaaaaa', 'rgba(255, 255, 255, 0.2)')" title="أسود"></div>
+        <div class="color-circle" style="background: #1b0b2b;" onclick="setTheme('#1b0b2b', '#0b0412', '#2c1338', '#3e1a4d', '#dfb3ff', '#f4e8c1', '#b0a3b1', 'rgba(223, 179, 255, 0.2)')" title="بنفسجي"></div>
+        <div class="color-circle" style="background: #0b1c2b;" onclick="setTheme('#0b1c2b', '#040b12', '#132838', '#1a384d', '#b3dfff', '#f4e8c1', '#a3b0b1', 'rgba(179, 223, 255, 0.2)')" title="أزرق"></div>
+        <div class="color-circle" style="background: #2b0b1f;" onclick="setTheme('#2b0b1f', '#12040e', '#38132c', '#4d1a3e', '#ffb3e6', '#f4e8c1', '#b1a3ae', 'rgba(255, 179, 230, 0.2)')" title="وردي"></div>
+        <div class="color-circle" style="background: #2b1a0b;" onclick="setTheme('#2b1a0b', '#120b04', '#382613', '#4d351a', '#ffcc80', '#f4e8c1', '#b1aaa3', 'rgba(255, 204, 128, 0.2)')" title="برتقالي"></div>
+        <div class="color-circle" style="background: #e0e0e0;" onclick="setTheme('#e0e0e0', '#cccccc', '#ffffff', '#d5d5d5', '#333333', '#222222', '#666666', 'rgba(0, 0, 0, 0.2)')" title="أبيض"></div>
+    </div>
+
+    <div class="display-container">
+        <div id="expression" class="expression"></div>
+        <div id="result" class="result">0</div>
+    </div>
+
+    <div id="normal-keypad-container" class="keypad-container">
+        <div id="keypad" class="keypad"></div>
+    </div>
+
+    <div id="converter-panel" class="converter-panel">
+        <div class="converter-group">
+            <label>نوع التحويل</label>
+            <select id="conv-type" class="converter-input" onchange="updateConverterUnits()">
+                <option value="length">الطول</option>
+                <option value="weight">الوزن</option>
+                <option value="temp">الحرارة</option>
+                <option value="currency">العملات</option>
+            </select>
+        </div>
+        <div class="converter-group">
+            <label>من</label>
+            <div class="converter-row">
+                <input type="number" id="conv-val1" class="converter-input" placeholder="0" oninput="convert()">
+                <select id="conv-unit1" class="converter-select" onchange="convert()"></select>
+            </div>
+        </div>
+        <div class="converter-group">
+            <label>إلى</label>
+            <div class="converter-row">
+                <input type="number" id="conv-val2" class="converter-input" placeholder="0" readonly>
+                <select id="conv-unit2" class="converter-select" onchange="convert()"></select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentMode = 'normal';
+let expression = '';
+let result = '0';
+let resetNext = false;
+
+const normalLayout = [
+    ['C', '⌫', '%', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '00', '.', '=']
+];
+
+const scientificLayout = [
+    ['C', '⌫', '(', ')'],
+    ['sin', 'cos', 'tan', '÷'],
+    ['√', '^', 'log', 'ln'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '.', 'π', 'e'],
+    ['%', '00', '⌫', '=']
+];
+
+function toggleThemePalette() {
+    const palette = document.getElementById('theme-palette');
+    palette.classList.toggle('active');
+}
+
+function setTheme(p1, p2, btnBg, btnHover, accent, textMain, textMuted, border) {
+    const root = document.documentElement;
+    root.style.setProperty('--bg-primary', p1);
+    root.style.setProperty('--bg-secondary', p2);
+    root.style.setProperty('--btn-bg', btnBg);
+    root.style.setProperty('--btn-hover', btnHover);
+    root.style.setProperty('--btn-op', btnHover);
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--text-main', textMain);
+    root.style.setProperty('--text-muted', textMuted);
+    root.style.setProperty('--border-color', border);
+
+    localStorage.setItem('hsisa_theme', JSON.stringify({p1, p2, btnBg, btnHover, accent, textMain, textMuted, border}));
+}
+
+function loadTheme() {
+    const saved = localStorage.getItem('hsisa_theme');
+    if (saved) {
+        try {
+            const t = JSON.parse(saved);
+            setTheme(t.p1, t.p2, t.btnBg, t.btnHover, t.accent, t.textMain, t.textMuted, t.border);
+        } catch(e) {}
+    }
+}
+
+function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const keypadCont = document.getElementById('normal-keypad-container');
+    const convPanel = document.getElementById('converter-panel');
+
+    if (mode === 'converter') {
+        keypadCont.style.display = 'none';
+        convPanel.classList.add('active');
+        document.getElementById('expression').innerText = 'تحويل الوحدات';
+        document.getElementById('result').innerText = '';
+        updateConverterUnits();
+    } else {
+        convPanel.classList.remove('active');
+        keypadCont.style.display = 'flex';
+        renderKeypad(mode === 'scientific' ? scientificLayout : normalLayout);
+        clearCalc();
+    }
+}
+
+function renderKeypad(layout) {
+    const keypad = document.getElementById('keypad');
+    keypad.innerHTML = '';
+    
+    let rows = layout.length;
+    let cols = layout[0].length;
+    keypad.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    keypad.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+    layout.flat().forEach(text => {
+        const btn = document.createElement('button');
+        btn.innerText = text;
+        btn.className = 'btn';
+        
+        if (['÷', '×', '-', '+', '^'].includes(text)) btn.classList.add('operator');
+        else if (text === 'C' || text === '⌫') btn.classList.add('action');
+        else if (text === '=') btn.classList.add('equals');
+        
+        btn.onclick = () => handleButton(text);
+        keypad.appendChild(btn);
+    });
+}
+
+function handleButton(val) {
+    if (resetNext && !['÷', '×', '-', '+', '%', '^'].includes(val) && val !== '=' && val !== 'C' && val !== '⌫') {
+        expression = '';
+        resetNext = false;
+    }
+
+    if (val === 'C') {
+        clearCalc();
+    } else if (val === '⌫') {
+        expression = expression.slice(0, -1);
+        if (expression === '') result = '0';
+        updateDisplay();
+    } else if (val === '=') {
+        calculate();
+    } else {
+        if (['÷', '×', '-', '+', '%', '^'].includes(val)) {
+            resetNext = false;
+        }
+        
+        let insertVal = val;
+        if (val === '÷') insertVal = '/';
+        if (val === '×') insertVal = '*';
+        if (val === '√') insertVal = 'Math.sqrt(';
+        if (val === 'sin') insertVal = 'Math.sin(Math.PI/180*';
+        if (val === 'cos') insertVal = 'Math.cos(Math.PI/180*';
+        if (val === 'tan') insertVal = 'Math.tan(Math.PI/180*';
+        if (val === 'log') insertVal = 'Math.log10(';
+        if (val === 'ln') insertVal = 'Math.log(';
+        if (val === 'π') insertVal = 'Math.PI';
+        if (val === 'e') insertVal = 'Math.E';
+        if (val === '^') insertVal = '**';
+
+        expression += insertVal;
+        updateDisplay();
+    }
+}
+
+function clearCalc() {
+    expression = '';
+    result = '0';
+    resetNext = false;
+    updateDisplay();
+}
+
+function updateDisplay() {
+    document.getElementById('expression').innerText = expression.replace(/\*\*/g, '^').replace(/\//g, '÷').replace(/\*/g, '×');
+    document.getElementById('result').innerText = result;
+}
+
+function calculate() {
+    try {
+        let evalExpr = expression
+            .replace(/(\d+)%/g, '($1/100)');
+        
+        let res = eval(evalExpr);
+        if (isNaN(res) || !isFinite(res)) {
+            result = 'خطأ';
+        } else {
+            result = parseFloat(res.toFixed(8)).toString();
+        }
+        resetNext = true;
+        updateDisplay();
+    } catch (e) {
+        result = 'خطأ';
+        updateDisplay();
+    }
+}
+
+const units = {
+    length: { names: { m: 'متر', cm: 'سنتيمتر', km: 'كيلومتر', mi: 'ميل', in: 'إنش' }, base: 1, rates: { m: 1, cm: 0.01, km: 1000, mi: 1609.34, in: 0.0254 } },
+    weight: { names: { kg: 'كيلوغرام', g: 'غرام', mg: 'ميليغرام', lb: 'رطل' }, base: 1, rates: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592 } },
+    temp: { names: { c: 'سيلسيوس', f: 'فهرنهايت', k: 'كلفن' } },
+    currency: { names: { mad: 'درهم مغربي', usd: 'دولار أمريكي', eur: 'يورو', gbp: 'جنيه إسترليني' }, base: 1, rates: { mad: 1, usd: 10.1, eur: 10.8, gbp: 12.6 } }
+};
+
+function updateConverterUnits() {
+    const type = document.getElementById('conv-type').value;
+    const u1 = document.getElementById('conv-unit1');
+    const u2 = document.getElementById('conv-unit2');
+    
+    u1.innerHTML = '';
+    u2.innerHTML = '';
+
+    const currentUnits = units[type].names;
+    for (let key in currentUnits) {
+        u1.add(new Option(currentUnits[key], key));
+        u2.add(new Option(currentUnits[key], key));
+    }
+    if (u2.options.length > 1) u2.selectedIndex = 1;
+    convert();
+}
+
+function convert() {
+    const type = document.getElementById('conv-type').value;
+    const val = parseFloat(document.getElementById('conv-val1').value) || 0;
+    const u1 = document.getElementById('conv-unit1').value;
+    const u2 = document.getElementById('conv-unit2').value;
+    let res = 0;
+
+    if (type === 'temp') {
+        let baseC = val;
+        if (u1 === 'f') baseC = (val - 32) * 5/9;
+        if (u1 === 'k') baseC = val - 273.15;
+
+        let finalVal = baseC;
+        if (u2 === 'f') finalVal = baseC * 9/5 + 32;
+        if (u2 === 'k') finalVal = baseC + 273.15;
+        res = finalVal;
+    } else {
+        const data = units[type];
+        let baseVal = val * data.rates[u1];
+        res = baseVal / data.rates[u2];
+    }
+
+    document.getElementById('conv-val2').value = isNaN(res) ? '' : parseFloat(res.toFixed(4));
+}
+
+loadTheme();
+renderKeypad(normalLayout);
+</script>
+
+</body>
+</html>
